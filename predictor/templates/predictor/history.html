@@ -1,0 +1,12 @@
+{% extends "predictor/base.html" %}
+{% block title %}HouseIQ — Prediction History{% endblock %}
+
+{% block content %}
+<div style="text-align:center;padding:60px 0">
+  <h1 style="font-size:2rem;margin-bottom:12px">Prediction History</h1>
+  <p style="color:var(--muted);margin-bottom:32px">
+    Extend <code>predictor/models.py</code> and save predictions to the DB to see them here.
+  </p>
+  <a href="/" class="btn btn-primary">← Make a Prediction</a>
+</div>
+{% endblock %}

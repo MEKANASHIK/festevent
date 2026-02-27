@@ -1,0 +1,285 @@
+{% extends "predictor/base.html" %}
+
+{% block title %}HouseIQ — Prediction Result{% endblock %}
+
+{% block extra_css %}
+<style>
+  .result-hero {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .price-display {
+    background: var(--dark);
+    border-radius: 28px;
+    padding: 48px 40px;
+    text-align: center;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .price-display::before {
+    content: '';
+    position: absolute;
+    top: -80px; left: -80px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(200,135,58,0.2), transparent 70%);
+  }
+  .price-display::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(200,135,58,0.1), transparent 70%);
+  }
+  .price-label {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .price-main {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.8rem, 8vw, 5rem);
+    color: #fff;
+    line-height: 1;
+    margin-bottom: 16px;
+    position: relative;
+    z-index: 1;
+  }
+  .price-range {
+    color: rgba(255,255,255,0.5);
+    font-size: 0.9rem;
+    position: relative;
+    z-index: 1;
+  }
+  .price-range strong { color: rgba(255,255,255,0.8); }
+
+  /* Confidence bar */
+  .confidence-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px 32px;
+    margin-bottom: 32px;
+  }
+  .bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+    font-family: 'Space Mono', monospace;
+  }
+  .bar-track {
+    height: 8px;
+    background: var(--border);
+    border-radius: 100px;
+    position: relative;
+    overflow: hidden;
+  }
+  .bar-fill {
+    position: absolute;
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--accent-light), var(--accent));
+    animation: fillBar 1s ease;
+  }
+  .bar-pointer {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 16px; height: 16px;
+    background: var(--accent);
+    border: 2px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(200,135,58,0.5);
+  }
+  @keyframes fillBar { from { width: 0%; } }
+
+  /* Input summary grid */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+  .summary-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+    transition: transform 0.2s;
+  }
+  .summary-chip:hover { transform: translateY(-2px); }
+  .summary-chip .icon { font-size: 1.6rem; margin-bottom: 6px; }
+  .summary-chip .val {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 2px;
+  }
+  .summary-chip .lbl { font-size: 0.75rem; color: var(--muted); }
+
+  /* Insights */
+  .insights {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 32px;
+    margin-bottom: 32px;
+  }
+  .insights h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    margin-bottom: 16px;
+  }
+  .insight-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+  .insight-item:last-child { border: none; }
+
+  .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+{% if error %}
+<div class="error-box">⚠️ {{ error }}</div>
+<div style="text-align:center">
+  <a href="/" class="btn btn-primary">← Try Again</a>
+</div>
+{% elif result %}
+
+<div class="result-hero">
+  <div class="badge badge-success" style="margin-bottom:16px">✅ Prediction Complete</div>
+  <h1 style="font-size:2rem;margin-bottom:8px">Your Estimated Price</h1>
+  <p style="color:var(--muted)">Based on Gradient Boosting ML model</p>
+</div>
+
+<!-- Main price display -->
+<div class="price-display">
+  <div class="price-label">Predicted Market Value</div>
+  <div class="price-main">${{ result.price|floatformat:0 }}</div>
+  <div class="price-range">
+    Confidence range: <strong>${{ result.price_low|floatformat:0 }}</strong> — <strong>${{ result.price_high|floatformat:0 }}</strong>
+  </div>
+</div>
+
+<!-- Confidence bar -->
+<div class="confidence-bar">
+  <div class="bar-label">
+    <span>${{ result.price_low|floatformat:0 }}</span>
+    <span>Estimated Price Range (±10%)</span>
+    <span>${{ result.price_high|floatformat:0 }}</span>
+  </div>
+  <div class="bar-track">
+    <div class="bar-fill" style="left:10%;width:80%"></div>
+    <div class="bar-pointer" style="left:50%"></div>
+  </div>
+</div>
+
+<!-- Input Summary -->
+{% if result.inputs %}
+<h3 style="font-family:'DM Serif Display',serif;font-size:1.3rem;margin-bottom:16px">Property Details Used</h3>
+<div class="summary-grid">
+  <div class="summary-chip">
+    <div class="icon">📐</div>
+    <div class="val">{{ result.inputs.area }}</div>
+    <div class="lbl">sq ft</div>
+  </div>
+  <div class="summary-chip">
+    <div class="icon">🛏️</div>
+    <div class="val">{{ result.inputs.bedrooms }}</div>
+    <div class="lbl">Bedrooms</div>
+  </div>
+  <div class="summary-chip">
+    <div class="icon">🚿</div>
+    <div class="val">{{ result.inputs.bathrooms }}</div>
+    <div class="lbl">Bathrooms</div>
+  </div>
+  <div class="summary-chip">
+    <div class="icon">🏗️</div>
+    <div class="val">{{ result.inputs.floors }}</div>
+    <div class="lbl">Floors</div>
+  </div>
+  <div class="summary-chip">
+    <div class="icon">🚗</div>
+    <div class="val">{{ result.inputs.garage }}</div>
+    <div class="lbl">Garage Spots</div>
+  </div>
+  <div class="summary-chip">
+    <div class="icon">📅</div>
+    <div class="val">{{ result.inputs.age }}yr</div>
+    <div class="lbl">Age</div>
+  </div>
+  <div class="summary-chip">
+    <div class="icon">🌆</div>
+    <div class="val">{{ result.inputs.distance_city }}km</div>
+    <div class="lbl">From City</div>
+  </div>
+  <div class="summary-chip">
+    <div class="icon">🏊</div>
+    <div class="val">{% if result.inputs.pool == '1' or result.inputs.pool == 1 %}Yes{% else %}No{% endif %}</div>
+    <div class="lbl">Pool</div>
+  </div>
+  <div class="summary-chip">
+    <div class="icon">🌿</div>
+    <div class="val">{% if result.inputs.garden == '1' or result.inputs.garden == 1 %}Yes{% else %}No{% endif %}</div>
+    <div class="lbl">Garden</div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Key Insights -->
+<div class="insights">
+  <h3>💡 Key Price Factors</h3>
+  {% if result.inputs %}
+  <div class="insight-item">
+    <span>📐</span>
+    <span>A <strong>{{ result.inputs.area }} sq ft</strong> property contributes significantly to base value. Larger homes command higher prices.</span>
+  </div>
+  {% if result.inputs.pool == '1' or result.inputs.pool == 1 %}
+  <div class="insight-item">
+    <span>🏊</span>
+    <span>Your <strong>swimming pool</strong> adds an estimated <strong>$25,000+</strong> premium.</span>
+  </div>
+  {% endif %}
+  {% if result.inputs.age %}
+  <div class="insight-item">
+    <span>📅</span>
+    <span>At <strong>{{ result.inputs.age }} years old</strong>, depreciation is factored in — newer homes typically fetch 10–20% more.</span>
+  </div>
+  {% endif %}
+  <div class="insight-item">
+    <span>🌆</span>
+    <span>Being <strong>{{ result.inputs.distance_city }} km from the city</strong> impacts price — closer to urban centers typically means higher values.</span>
+  </div>
+  {% endif %}
+  <div class="insight-item">
+    <span>🤖</span>
+    <span>This prediction uses a <strong>Gradient Boosting model</strong> trained on 2,000 synthetic house records with R² score over 0.90.</span>
+  </div>
+</div>
+
+<div class="actions">
+  <a href="/" class="btn btn-primary">🔄 Predict Another House</a>
+  <a href="/history/" class="btn btn-outline">📋 View History</a>
+</div>
+
+{% else %}
+<div style="text-align:center;padding:60px 0">
+  <p style="color:var(--muted);margin-bottom:20px">No prediction data found.</p>
+  <a href="/" class="btn btn-primary">← Go Back</a>
+</div>
+{% endif %}
+
+{% endblock %}

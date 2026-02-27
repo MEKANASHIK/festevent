@@ -1,0 +1,262 @@
+{% extends 'predictor/base.html' %}
+
+{% block title %}Student Certificates - PromptCraft 2026{% endblock %}
+
+{% block extra_css %}
+<style>
+  .hero {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .hero h1 {
+    font-size: 3rem;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  .stats-bar {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    margin: 32px 0;
+    flex-wrap: wrap;
+  }
+  .stat-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px 32px;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+    text-align: center;
+    min-width: 200px;
+  }
+  .stat-card .number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    font-family: 'DM Serif Display', serif;
+  }
+  .stat-card .label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .students-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 24px;
+    margin-top: 32px;
+  }
+  .student-card {
+    background: white;
+    border: 2px solid transparent;
+    border-radius: 20px;
+    padding: 28px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+    position: relative;
+    overflow: hidden;
+  }
+  .student-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%);
+  }
+  .student-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+    border-color: #f093fb;
+  }
+  .student-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .student-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .student-info h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 4px;
+  }
+  .student-roll {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    color: #8b5cf6;
+    background: #f3e8ff;
+    padding: 4px 10px;
+    border-radius: 6px;
+    display: inline-block;
+    font-weight: 600;
+  }
+  .student-details {
+    margin: 16px 0;
+  }
+  .detail-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+  }
+  .detail-row .icon {
+    font-size: 1.1rem;
+  }
+  .detail-row .label {
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    min-width: 80px;
+  }
+  .detail-row .value {
+    color: var(--dark);
+    font-weight: 500;
+  }
+  .certificate-link {
+    display: block;
+    width: 100%;
+    padding: 14px 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    text-decoration: none;
+    border-radius: 12px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    margin-top: 20px;
+    box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
+  }
+  .certificate-link:hover {
+    transform: scale(1.02);
+    box-shadow: 0 6px 24px rgba(102, 126, 234, 0.5);
+  }
+  .certificate-link .cert-icon {
+    font-size: 1.2rem;
+    margin-right: 8px;
+  }
+  .no-students {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--muted);
+  }
+  .no-students .emoji {
+    font-size: 4rem;
+    margin-bottom: 16px;
+  }
+  .filter-bar {
+    margin: 32px 0;
+    padding: 24px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+  }
+  .search-box {
+    width: 100%;
+    padding: 14px 20px;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    font-size: 1rem;
+    transition: all 0.2s;
+  }
+  .search-box:focus {
+    outline: none;
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero">
+  <h1>🎓 Student Certificates</h1>
+  <p>PromptCraft 2026: HyperText Competition - Certificate Hyperlink System</p>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-card">
+    <div class="number">{{ total_students }}</div>
+    <div class="label">Total Students</div>
+  </div>
+  <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); box-shadow: 0 8px 32px rgba(240, 147, 251, 0.3);">
+    <div class="number">{{ students|length }}</div>
+    <div class="label">Records Displayed</div>
+  </div>
+</div>
+
+{% if students %}
+<div class="students-grid">
+  {% for student in students %}
+  <div class="student-card">
+    <div class="student-header">
+      <div class="student-avatar">
+        {{ student.name|first|upper }}
+      </div>
+      <div class="student-info">
+        <h3>{{ student.name }}</h3>
+        <span class="student-roll">{{ student.roll_no }}</span>
+      </div>
+    </div>
+    
+    <div class="student-details">
+      <div class="detail-row">
+        <span class="icon">📧</span>
+        <span class="value">{{ student.email }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="icon">📅</span>
+        <span class="label">Joined:</span>
+        <span class="value">{{ student.date_of_joining }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="icon">✅</span>
+        <span class="label">Status:</span>
+        <span class="value">{{ student.assessment_completed }}</span>
+      </div>
+    </div>
+
+    {% if student.certificate_link %}
+    <a href="{{ student.get_direct_certificate_link }}" target="_blank" class="certificate-link">
+      <span class="cert-icon">🏆</span>
+      <strong>{{ student.get_certificate_hypertext_name }}</strong>
+    </a>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="no-students">
+  <div class="emoji">📚</div>
+  <h2>No Students Found</h2>
+  <p>Load the dataset to see student certificates.</p>
+</div>
+{% endif %}
+{% endblock %}

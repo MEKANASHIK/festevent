@@ -1,0 +1,240 @@
+{% extends 'predictor/base.html' %}
+
+{% block title %}{{ student.name }} - Certificate{% endblock %}
+
+{% block extra_css %}
+<style>
+  .detail-container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #8b5cf6;
+    text-decoration: none;
+    font-weight: 600;
+    margin-bottom: 32px;
+    transition: all 0.2s;
+  }
+  .back-link:hover {
+    gap: 12px;
+    color: #7c3aed;
+  }
+  .student-detail-card {
+    background: white;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.08);
+  }
+  .card-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 48px 40px;
+    color: white;
+    text-align: center;
+  }
+  .student-avatar-large {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.5rem;
+    font-weight: 700;
+    margin: 0 auto 24px;
+    border: 4px solid rgba(255,255,255,0.3);
+  }
+  .card-header h1 {
+    font-size: 2.2rem;
+    margin-bottom: 12px;
+  }
+  .card-header .roll-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.1rem;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    padding: 8px 20px;
+    border-radius: 100px;
+    display: inline-block;
+    border: 2px solid rgba(255,255,255,0.3);
+  }
+  .card-body {
+    padding: 40px;
+  }
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 24px;
+    margin-bottom: 40px;
+  }
+  .info-item {
+    background: #f9fafb;
+    padding: 20px;
+    border-radius: 12px;
+    border-left: 4px solid #8b5cf6;
+  }
+  .info-item .label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .info-item .value {
+    font-size: 1.1rem;
+    color: var(--dark);
+    font-weight: 600;
+  }
+  .certificate-section {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    padding: 40px;
+    border-radius: 20px;
+    text-align: center;
+    color: white;
+    margin-top: 32px;
+  }
+  .certificate-section h2 {
+    font-size: 1.8rem;
+    margin-bottom: 24px;
+    font-family: 'DM Serif Display', serif;
+  }
+  .certificate-hypertext {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.3rem;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    padding: 16px 32px;
+    border-radius: 12px;
+    display: inline-block;
+    margin-bottom: 24px;
+    border: 2px solid rgba(255,255,255,0.3);
+    font-weight: 700;
+  }
+  .certificate-actions {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .cert-btn {
+    padding: 14px 32px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .cert-btn-primary {
+    background: white;
+    color: #f5576c;
+  }
+  .cert-btn-primary:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 24px rgba(255,255,255,0.3);
+  }
+  .cert-btn-secondary {
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border: 2px solid rgba(255,255,255,0.3);
+  }
+  .cert-btn-secondary:hover {
+    background: rgba(255,255,255,0.3);
+  }
+  .certificate-preview {
+    margin-top: 40px;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+  }
+  .certificate-preview iframe {
+    width: 100%;
+    height: 600px;
+    border: none;
+  }
+  .timestamp-info {
+    text-align: center;
+    margin-top: 32px;
+    padding: 20px;
+    background: #f9fafb;
+    border-radius: 12px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="detail-container">
+  <a href="{% url 'student_list' %}" class="back-link">
+    ← Back to All Students
+  </a>
+
+  <div class="student-detail-card">
+    <div class="card-header">
+      <div class="student-avatar-large">
+        {{ student.name|first|upper }}
+      </div>
+      <h1>{{ student.name }}</h1>
+      <div class="roll-badge">{{ student.roll_no }}</div>
+    </div>
+
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="label">📧 Email Address</div>
+          <div class="value">{{ student.email }}</div>
+        </div>
+        <div class="info-item">
+          <div class="label">📅 Date of Joining</div>
+          <div class="value">{{ student.date_of_joining }}</div>
+        </div>
+        <div class="info-item">
+          <div class="label">✅ Assessment Status</div>
+          <div class="value">{{ student.assessment_completed }}</div>
+        </div>
+        {% if student.completion_date %}
+        <div class="info-item">
+          <div class="label">🎯 Completion Date</div>
+          <div class="value">{{ student.completion_date }}</div>
+        </div>
+        {% endif %}
+      </div>
+
+      {% if student.certificate_link %}
+      <div class="certificate-section">
+        <h2>🏆 Certificate Hypertext</h2>
+        <div class="certificate-hypertext">
+          {{ student.get_certificate_hypertext_name }}
+        </div>
+        <div class="certificate-actions">
+          <a href="{{ student.get_direct_certificate_link }}" target="_blank" class="cert-btn cert-btn-primary">
+            <span>📄</span>
+            View Certificate
+          </a>
+          <a href="{{ student.certificate_link }}" target="_blank" class="cert-btn cert-btn-secondary">
+            <span>🔗</span>
+            Original Link
+          </a>
+        </div>
+      </div>
+
+      <div class="certificate-preview">
+        <iframe src="{{ student.get_direct_certificate_link }}"></iframe>
+      </div>
+      {% endif %}
+
+      <div class="timestamp-info">
+        Record added on {{ student.timestamp|date:"F d, Y" }} at {{ student.timestamp|time:"g:i A" }}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
