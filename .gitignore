@@ -1,0 +1,10 @@
+# Files for Deployment
+*.pyc
+__pycache__/
+db.sqlite3
+*.log
+.env
+.venv/
+venv/
+staticfiles/
+.DS_Store
